@@ -1,0 +1,42 @@
+{
+  "id": "035908603B653913A",
+  "intent": "CAPTURE",
+  "status": "CREATED",
+  "purchase_units": [
+    {
+      "reference_id": "default",
+      "amount": {
+        "currency_code": "USD",
+        "value": "10.00",
+        "breakdown": {}
+      },
+      "payee": {
+        "email_address": "merchant@business.example.com",
+        "merchant_id": "MERCHANT12345"
+      }
+    }
+  ],
+  "create_time": "2026-11-28T20:43:50Z",
+  "links": [
+    {
+      "href": "https://api.sandbox.paypal.com/v2/checkout/orders/035908603B653913A",
+      "rel": "self",
+      "method": "GET"
+    },
+    {
+      "href": "https://www.sandbox.paypal.com/checkoutnow?token=035908603B653913A",
+      "rel": "approve",
+      "method": "GET"
+    },
+    {
+      "href": "https://api.sandbox.paypal.com/v2/checkout/orders/035908603B653913A",
+      "rel": "update",
+      "method": "PATCH"
+    },
+    {
+      "href": "https://api.sandbox.paypal.com/v2/checkout/orders/035908603B653913A/capture",
+      "rel": "capture",
+      "method": "POST"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "batch_header": {
+    "payout_batch_id": "G4E6WJE6Y4853",
+    "batch_status": "SUCCESS",
+    "time_created": "2017-11-01T23:08:25Z",
+    "time_completed": "2017-11-01T23:08:46Z",
+    "sender_batch_header": {
+      "sender_batch_id": "2017110109",
+      "email_subject": "Payment"
+    },
+    "amount": {
+      "currency": "USD",
+      "value": "6.37"
+    },
+    "fees": {
+      "currency": "USD",
+      "value": "0.25"
+    }
+  },
+  "items": [
+    {
+      "payout_item_id": "9T35G83YA546X",
+      "transaction_id": "4T328230B1D337285",
+      "transaction_status": "UNCLAIMED",
+      "payout_item_fee": {
+        "currency": "USD",
+        "value": "0.25"
+      },
+      "payout_batch_id": "G4E6WJE6Y4853",
+      "payout_item": {
+        "recipient_type": "EMAIL",
+        "amount": {
+          "currency": "USD",
+          "value": "6.37"
+        },
+        "note": "Optional note",
+        "receiver": "ppuser@example.com",
+        "sender_item_id": "1"
+      },
+      "time_processed": "2017-11-01T23:08:43+0000",
+      "errors": {
+        "name": "RECEIVER_UNREGISTERED",
+        "message": "Receiver is unregistered",
+        "information_link": "https://developer.paypal.com/docs/api/payments.payouts-batch/#errors",
+        "details": []
+      },
+      "links": [
+        {
+          "href": "https://api.sandbox.paypal.com/v1/payments/payouts-item/9T35G83YA546X",
+          "rel": "item",
+          "method": "GET"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "href": "https://api.sandbox.paypal.com/v1/payments/payouts/G4E6WJE6Y4853?page_size=1000&page=1",
+      "rel": "self",
+      "method": "GET"
+    }
+  ]
+}

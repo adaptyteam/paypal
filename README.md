@@ -1,311 +1,145 @@
-[Docs](https://pkg.go.dev/github.com/plutov/paypal)
+# Go Client for PayPal REST APIs (v5)
 
-<p>
-    <a href="https://github.com/plutov/paypal/releases"><img src="https://img.shields.io/github/release/plutov/paypal.svg" alt="Latest Release"></a>
-    <a href="https://pkg.go.dev/github.com/plutov/paypal?tab=doc"><img src="https://godoc.org/github.com/golang/gddo?status.svg" alt="GoDoc"></a>
-</p>
+A zero-dependency Go 1.26 client for PayPal's REST APIs. Request and response
+types are generated directly from PayPal's official OpenAPI specifications into
+per-API subpackages (`orders`, `payments`, `subscriptions`, `products`,
+`invoicing`, `payouts`, `webhooks`, `webprofiles`, `transactions`, `vault`),
+while the root `paypal` package provides the OAuth2-authenticated `Client`,
+per-call `CallOption` headers, and typed domain methods.
 
-# Go client for PayPal REST API
+## Installation
 
-## Paypal REST API Docs
+```bash
+go get github.com/adaptyteam/paypal/v5
+```
 
-[Get started with PayPal REST APIs](https://developer.paypal.com/api/rest/)
-
-## Missing endpoints
-
-It is possible that some endpoints are missing in this client, but you can use built-in `paypal` functions to perform a request: `NewClient -> NewRequest -> SendWithAuth`
+Requires Go 1.26+ (uses native `new(expr)` for optional pointer fields).
 
 ## Usage
 
 ```go
-import "github.com/adaptyteam/paypal/v4"
+import (
+	"context"
+	"log"
 
-// Create a client instance
-c, err := paypal.NewClient("clientID", "secretID", paypal.APIBaseSandBox)
-c.SetLog(os.Stdout) // Set log to terminal stdout
-```
+	"github.com/adaptyteam/paypal/v5"
+	"github.com/adaptyteam/paypal/v5/orders"
+)
 
-## Get authorization by ID
+func main() {
+	ctx := context.Background()
 
-```go
-auth, err := c.GetAuthorization("2DC87612EK520411B")
-```
+	c, err := paypal.NewClient("clientID", "secret", paypal.APIBaseSandBox)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-### Capture authorization
-
-```go
-capture, err := c.CaptureAuthorization(authID, &paypal.Amount{Total: "7.00", Currency: "USD"}, true)
-```
-
-### Void authorization
-
-```go
-auth, err := c.VoidAuthorization(authID)
-```
-
-### Reauthorize authorization
-
-```go
-auth, err := c.ReauthorizeAuthorization(authID, &paypal.Amount{Total: "7.00", Currency: "USD"})
-```
-
-### Get Refund by ID
-
-```go
-refund, err := c.GetRefund("O-4J082351X3132253H")
-```
-
-### Get Order by ID
-
-```go
-order, err := c.GetOrder("O-4J082351X3132253H")
-```
-
-### Create an Order
-
-```go
-ctx := context.Background()
-units := []paypal.PurchaseUnitRequest{}
-source := &paypal.PaymentSource{}
-appCtx := &paypal.ApplicationContext{}
-order, err := c.CreateOrder(ctx, paypal.OrderIntentCapture, units, ource, appCtx)
-```
-
-### Update Order by ID
-
-```go
-order, err := c.UpdateOrder("O-4J082351X3132253H", []paypal.PurchaseUnitRequest{})
-```
-
-### Authorize Order
-
-```go
-auth, err := c.AuthorizeOrder(orderID, paypal.AuthorizeOrderRequest{})
-```
-
-### Capture Order
-
-```go
-capture, err := c.CaptureOrder(orderID, paypal.CaptureOrderRequest{})
-```
-
-### Identity
-
-```go
-token, err := c.GrantNewAccessTokenFromAuthCode("<Authorization-Code>", "http://example.com/myapp/return.php")
-// ... or by refresh token
-token, err := c.GrantNewAccessTokenFromRefreshToken("<Refresh-Token>")
-```
-
-### Retreive user information
-
-```go
-userInfo, err := c.GetUserInfo("openid")
-```
-
-### Create single payout to email
-
-```go
-payout := paypal.Payout{
-    SenderBatchHeader: &paypal.SenderBatchHeader{
-        EmailSubject: "Subject will be displayed on PayPal",
-    },
-    Items: []paypal.PayoutItem{
-        paypal.PayoutItem{
-            RecipientType: "EMAIL",
-            Receiver:      "single-email-payout@mail.com",
-            Amount: &paypal.AmountPayout{
-                Value:    "15.11",
-                Currency: "USD",
-            },
-            Note:         "Optional note",
-            SenderItemID: "Optional Item ID",
-        },
-    },
+	// Create an order with PayPal Vault persistency and idempotency key
+	order, err := c.CreateOrder(ctx, orders.OrderRequest{
+		Intent: orders.CheckoutPaymentIntentCAPTURE,
+		PurchaseUnits: []orders.PurchaseUnitRequest{
+			{
+				Amount: orders.AmountWithBreakdown{
+					CurrencyCode: "USD",
+					Value:        "19.99",
+				},
+			},
+		},
+		PaymentSource: &orders.PaymentSource{
+			Paypal: &orders.PaypalWallet{
+				Attributes: &orders.PaypalWalletAttributes{
+					Vault: &orders.VaultPaypalWalletBase{
+						StoreInVault: new(orders.StoreInVaultInstructionONSUCCESS),
+						UsageType:    orders.VaultPaypalWalletBaseUsageTypeMERCHANT,
+					},
+				},
+				ExperienceContext: &orders.PaypalWalletExperienceContext{
+					ReturnURL: new("https://example.com/return"),
+					CancelURL: new("https://example.com/cancel"),
+				},
+			},
+		},
+	}, paypal.WithRequestID("order-req-123"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Println("Created order:", *order.ID)
 }
-
-payoutResp, err := c.CreatePayout(payout)
 ```
 
-### Get payout by ID
+### Client Configuration, Observability & Per-call Options (`CallOption`)
+
+`Client` is safe for concurrent use (`DefaultHTTPTimeout` is 30s). Configure client-level behavior with `ClientOption`s passed to `NewClient` (`WithHTTPClient`, `WithTransport` — preserves `DefaultHTTPTimeout`, `WithTimeout`, `WithReturnRepresentation`, `WithAccessToken`, `WithLog`) or via thread-safe `Set*` methods.
+
+Every domain method attaches a low-cardinality `paypal.Operation` (`Name`, `Method`, `RouteTemplate`) to the outgoing `req.Context()`—read it via `paypal.OperationFromContext(req.Context())` inside any `http.RoundTripper` for Prometheus/OpenTelemetry metrics or structured logging. `SetLog`/`WithLog` are intended for local/sandbox debugging only (auth headers are redacted and OAuth bodies omitted, but API bodies can contain buyer PII).
+
+Every domain method accepts trailing `paypal.CallOption` arguments without mutating shared `Client` state:
+
+- `paypal.WithRequestID(id)` — `PayPal-Request-Id` idempotency header
+- `paypal.WithPreferRepresentation()` / `paypal.WithPreferMinimal()` — `Prefer` header
+- `paypal.WithPartnerAttributionID(id)` — `PayPal-Partner-Attribution-Id`
+- `paypal.WithAuthAssertion(jwt)` — `PayPal-Auth-Assertion`
+- `paypal.WithMockResponse(code)` — `PayPal-Mock-Response` (sandbox negative testing)
+- `paypal.WithHeader(key, value)` — custom HTTP header
+- `paypal.WithRequestModifier(fn)` — custom `*http.Request` mutator
+- `paypal.WithResponseMeta(&meta)` — capture `StatusCode`, `Paypal-Debug-Id`, and `Header` (including on 2xx calls)
+
+Error responses (`*paypal.ErrorResponse`) expose `DebugID` (with `Paypal-Debug-Id` header fallback), `HasIssue(code)`, `IsRetryable()`, and `RetryAfter()`.
+
+### Typed Webhook Verification & Decoding
+
+`VerifyWebhook` verifies the signature, fails with `paypal.ErrWebhookSignatureInvalid` unless PayPal responds with `SUCCESS`, and parses the raw payload into `*paypal.RawWebhookEvent` in one call. Decode `Resource` directly into the matching subpackage type without lossy `map[string]any` round-trips:
 
 ```go
-payout, err := c.GetPayout("PayoutBatchID")
-```
-
-### Get payout item by ID
-
-```go
-payoutItem, err := c.GetPayoutItem("PayoutItemID")
-```
-
-### Cancel unclaimed payout item by ID
-
-```go
-payoutItem, err := c.CancelPayoutItem("PayoutItemID")
-```
-
-### Create web experience profile
-
-```go
-webprofile := WebProfile{
-    Name: "YeowZa! T-Shirt Shop",
-    Presentation: Presentation{
-        BrandName:  "YeowZa! Paypal",
-        LogoImage:  "http://www.yeowza.com",
-        LocaleCode: "US",
-    },
-
-    InputFields: InputFields{
-        AllowNote:       true,
-        NoShipping:      NoShippingDisplay,
-        AddressOverride: AddrOverrideFromCall,
-    },
-
-    FlowConfig: FlowConfig{
-        LandingPageType:   LandingPageTypeBilling,
-        BankTXNPendingURL: "http://www.yeowza.com",
-    },
+ev, err := c.VerifyWebhook(ctx, rawBody, r.Header, webhookID)
+if err != nil {
+	return err // errors.Is(err, paypal.ErrWebhookSignatureInvalid) on failed signature
 }
-
-result, err := c.CreateWebProfile(webprofile)
-```
-
-### Get web experience profile
-
-```go
-webprofile, err := c.GetWebProfile("XP-CP6S-W9DY-96H8-MVN2")
-```
-
-### List web experience profile
-
-```go
-webprofiles, err := c.GetWebProfiles()
-```
-
-### Update web experience profile
-
-```go
-webprofile := WebProfile{
-    ID: "XP-CP6S-W9DY-96H8-MVN2",
-    Name: "Shop YeowZa! YeowZa! ",
+switch ev.EventType {
+case paypal.EventPaymentCaptureCompleted:
+	capture, err := paypal.DecodeWebhookResource[payments.Capture2](ev)
+	// ...
+case paypal.EventBillingSubscriptionActivated:
+	sub, err := paypal.DecodeWebhookResource[subscriptions.Subscription](ev)
+	// ...
 }
-err := c.SetWebProfile(webprofile)
 ```
 
-### Delete web experience profile
+### Covered APIs
 
-```go
-err := c.DeleteWebProfile("XP-CP6S-W9DY-96H8-MVN2")
+| Subpackage | OpenAPI Spec | Domain File |
+|---|---|---|
+| `paypal/orders` | `checkout_orders_v2.json` | `orders.go` |
+| `paypal/payments` | `payments_payment_v2.json` | `payments.go` |
+| `paypal/subscriptions` | `billing_subscriptions_v1.json` | `subscriptions.go` |
+| `paypal/products` | `catalogs_products_v1.json` | `products.go` |
+| `paypal/invoicing` | `invoicing_v2.json` | `invoicing.go` |
+| `paypal/payouts` | `payments_payouts_batch_v1.json` | `payouts.go` |
+| `paypal/webhooks` | `notifications_webhooks_v1.json` | `webhooks.go` |
+| `paypal/webprofiles` | `payment-experience_web_experience_profiles_v1.json` | `webprofiles.go` |
+| `paypal/transactions` | `reporting_transactions_v1.json` | `transactions.go` |
+| `paypal/vault` | `vault_payment_tokens_v3.json` | `vault.go` |
+| *(hand-written)* | *(no PayPal spec)* | `identity.go` |
+
+### Timestamps
+
+All generated date-time fields are strings so PayPal's non-standard colonless timezone offsets (`+0000`) never break JSON decoding. Use `paypal.ParsePayPalTime` and `paypal.FormatPayPalTime` when converting to/from `time.Time`.
+
+### Missing Endpoints
+
+For endpoints not wrapped by a convenience method, use `c.NewRequest` and `c.SendWithAuth` directly.
+
+## Regenerating Types & Running Tests
+
+```bash
+# Run build, vet, and race-enabled offline tests
+mask check
+
+# Regenerate all per-API types_gen.go from openapi/*.json
+mask generate
+
+# Refresh verbatim specs from upstream, regenerate, and check
+PAYPAL_SPEC_REF=<commit-sha> mask openapi
 ```
 
-### Vault
-
-```go
-// Store CC
-c.StoreCreditCard(paypal.CreditCard{
-    Number:      "4417119669820331",
-    Type:        "visa",
-    ExpireMonth: "11",
-    ExpireYear:  "2020",
-    CVV2:        "874",
-    FirstName:   "Foo",
-    LastName:    "Bar",
-})
-
-// Delete it
-c.DeleteCreditCard("CARD-ID-123")
-
-// Edit it
-c.PatchCreditCard("CARD-ID-123", []paypal.CreditCardField{
-    paypal.CreditCardField{
-        Operation: "replace",
-        Path:      "/billing_address/line1",
-        Value:     "New value",
-    },
-})
-
-// Get it
-c.GetCreditCard("CARD-ID-123")
-
-// Get all stored credit cards
-c.GetCreditCards(nil)
-```
-
-### Webhooks
-
-```go
-// Create a webhook
-c.CreateWebhook(paypal.CreateWebhookRequest{
-    URL: "webhook URL",
-    EventTypes: []paypal.WebhookEventType{
-        paypal.WebhookEventType{
-            Name: "PAYMENT.AUTHORIZATION.CREATED",
-        },
-    },
-})
-
-// Update a registered webhook
-c.UpdateWebhook("WebhookID", []paypal.WebhookField{
-    paypal.WebhookField{
-        Operation: "replace",
-        Path:      "/event_types",
-        Value: []interface{}{
-            map[string]interface{}{
-                "name": "PAYMENT.SALE.REFUNDED",
-            },
-        },
-    },
-})
-
-// Get a registered webhook
-c.GetWebhook("WebhookID")
-
-// Delete a webhook
-c.DeleteWebhook("WebhookID")
-
-// List registered webhooks
-c.ListWebhooks(paypal.AncorTypeApplication)
-```
-
-### Generate Next Invoice Number
-
-```go
-// GenerateInvoiceNumber: generates the next invoice number that is available to the merchant.
-c.GenerateInvoiceNumber(ctx) // might return something like "0001" or "0010".
-```
-
-### Get Invoice Details by ID
-
-```go
-// the second argument is an ID, it should be valid
-invoice, err := c.GetInvoiceDetails(ctx, "INV2-XFXV-YW42-ZANU-4F33")
-```
-
-- for now, we are yet to implement the ShowAllInvoices endpoint, so use the following cURL request for the same(this gives you the list of invoice-IDs for this customer)
-
-  ```bash
-  curl -v -X GET https://api-m.sandbox.paypal.com/v2/invoicing/invoices?total_required=true \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <Token>"
-  ```
-
-- refer to the beginning of this Usage section for obtaining a Token.
-
-## How to Contribute
-
-- Fork a repository
-- Add/Fix something
-- Check that tests are passing
-- Create PR
-
-Main contributors:
-
-- [Alex Pliutau](https://github.com/plutov)
-- [Roopak Venkatakrishnan](https://github.com/roopakv)
-
-## Tests
-
-```
-go test -v ./...
-```
+`oapi-codegen`, `staticcheck`, and `unparam` are pinned separately in `tools.mod`/`tools.sum` (`go tool -modfile=tools.mod ...`), keeping `go.mod` completely dependency-free.

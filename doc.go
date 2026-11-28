@@ -1,10 +1,28 @@
 /*
-Package paypal provides a wrapper to PayPal API (https://developer.paypal.com/webapps/developer/docs/api/).
-The first thing you do is to create a Client (you can select API base URL using paypal contants).
-  c, err := paypal.NewClient("clientID", "secretID", paypal.APIBaseSandBox)
-Then you can get an access token from PayPal:
-  accessToken, err := c.GetAccessToken()
-After you have an access token you can call built-in functions to get data from PayPal.
-paypal will assign all responses to go structures.
+Package paypal provides a Go client for the PayPal REST APIs
+(https://developer.paypal.com/api/rest/).
+
+Request and response schemas are generated directly from PayPal's official
+OpenAPI specifications into per-API subpackages (orders, payments,
+subscriptions, products, invoicing, payouts, webhooks, webprofiles,
+transactions, vault). The root paypal package provides the OAuth2-authenticated
+Client, per-call CallOption helpers, and typed domain methods:
+
+	c, err := paypal.NewClient(clientID, secret, paypal.APIBaseSandBox)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	order, err := c.CreateOrder(ctx, orders.OrderRequest{
+		Intent: orders.CheckoutPaymentIntentCAPTURE,
+		PurchaseUnits: []orders.PurchaseUnitRequest{
+			{
+				Amount: orders.AmountWithBreakdown{
+					CurrencyCode: "USD",
+					Value:        "19.99",
+				},
+			},
+		},
+	}, paypal.WithRequestID("order-123"))
 */
 package paypal

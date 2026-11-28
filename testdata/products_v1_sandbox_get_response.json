@@ -1,0 +1,20 @@
+{
+  "id": "PROD-1S980807PT248845S",
+  "name": "SDK v5 Smoke Product",
+  "description": "Temporary smoke test product",
+  "type": "SERVICE",
+  "create_time": "2026-11-28T20:43:52Z",
+  "update_time": "2026-11-28T20:43:52Z",
+  "links": [
+    {
+      "href": "https://api.sandbox.paypal.com/v1/catalogs/products/PROD-1S980807PT248845S",
+      "rel": "self",
+      "method": "GET"
+    },
+    {
+      "href": "https://api.sandbox.paypal.com/v1/catalogs/products/PROD-1S980807PT248845S",
+      "rel": "edit",
+      "method": "PATCH"
+    }
+  ]
+}

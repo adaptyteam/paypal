@@ -1,0 +1,61 @@
+{
+  "id": "P-18H88345L0768650KNMFT2CQ",
+  "product_id": "PROD-1S980807PT248845S",
+  "name": "SDK v5 Smoke Plan",
+  "status": "ACTIVE",
+  "description": "Temporary smoke test plan",
+  "usage_type": "LICENSED",
+  "billing_cycles": [
+    {
+      "pricing_scheme": {
+        "version": 1,
+        "fixed_price": {
+          "currency_code": "USD",
+          "value": "9.99"
+        },
+        "create_time": "2026-11-28T20:43:54Z",
+        "update_time": "2026-11-28T20:43:54Z"
+      },
+      "frequency": {
+        "interval_unit": "MONTH",
+        "interval_count": 1
+      },
+      "tenure_type": "REGULAR",
+      "sequence": 1,
+      "total_cycles": 0
+    }
+  ],
+  "payment_preferences": {
+    "service_type": "PREPAID",
+    "auto_bill_outstanding": true,
+    "setup_fee": {
+      "currency_code": "USD",
+      "value": "0.0"
+    },
+    "setup_fee_failure_action": "CANCEL",
+    "payment_failure_threshold": 3
+  },
+  "quantity_supported": false,
+  "create_time": "2026-11-28T20:43:54Z",
+  "update_time": "2026-11-28T20:43:54Z",
+  "links": [
+    {
+      "href": "https://api.sandbox.paypal.com/v1/billing/plans/P-18H88345L0768650KNMFT2CQ",
+      "rel": "self",
+      "method": "GET",
+      "encType": "application/json"
+    },
+    {
+      "href": "https://api.sandbox.paypal.com/v1/billing/plans/P-18H88345L0768650KNMFT2CQ",
+      "rel": "edit",
+      "method": "PATCH",
+      "encType": "application/json"
+    },
+    {
+      "href": "https://api.sandbox.paypal.com/v1/billing/plans/P-18H88345L0768650KNMFT2CQ/deactivate",
+      "rel": "self",
+      "method": "POST",
+      "encType": "application/json"
+    }
+  ]
+}

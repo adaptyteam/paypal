@@ -1,0 +1,45 @@
+{
+  "transactions": [
+    {
+      "status": "COMPLETED",
+      "id": "TX-SUB-998877",
+      "amount_with_breakdown": {
+        "gross_amount": {
+          "currency_code": "USD",
+          "value": "29.99"
+        },
+        "fee_amount": {
+          "currency_code": "USD",
+          "value": "1.17"
+        },
+        "shipping_amount": {
+          "currency_code": "USD",
+          "value": "0.00"
+        },
+        "tax_amount": {
+          "currency_code": "USD",
+          "value": "2.50"
+        },
+        "net_amount": {
+          "currency_code": "USD",
+          "value": "26.32"
+        }
+      },
+      "payer_name": {
+        "given_name": "John",
+        "surname": "Doe"
+      },
+      "payer_email": "subscriber@example.com",
+      "time": "2024-03-15T10:30:00Z"
+    }
+  ],
+  "total_items": 1,
+  "total_pages": 1,
+  "links": [
+    {
+      "href": "https://api.paypal.com/v1/billing/subscriptions/I-BW452GLLEP1G/transactions",
+      "rel": "self",
+      "method": "GET"
+    }
+  ]
+}

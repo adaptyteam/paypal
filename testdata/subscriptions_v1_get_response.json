@@ -1,0 +1,128 @@
+{
+  "id": "I-BW452GLLEP1G",
+  "status": "ACTIVE",
+  "status_change_note": "Subscription activated successfully",
+  "status_update_time": "2024-03-15T14:30:00Z",
+  "plan_id": "P-5ML4271244454362WXNWU5NQ",
+  "start_time": "2024-01-15T10:30:00Z",
+  "quantity": "1",
+  "shipping_amount": {
+    "currency_code": "USD",
+    "value": "5.00"
+  },
+  "subscriber": {
+    "payer_id": "LNJF2BRA7U2KY",
+    "shipping_address": {
+      "name": {
+        "full_name": "John Doe"
+      },
+      "address": {
+        "address_line_1": "2211 N First Street",
+        "admin_area_1": "CA",
+        "admin_area_2": "San Jose",
+        "postal_code": "95131",
+        "country_code": "US"
+      }
+    },
+    "name": {
+      "given_name": "John",
+      "surname": "Doe"
+    },
+    "email_address": "subscriber@example.com",
+    "payment_source": {
+      "card": {
+        "last_digits": "1111",
+        "brand": "VISA",
+        "expiry": "2028-12",
+        "billing_address": {
+          "address_line_1": "2211 N First Street",
+          "address_line_2": "Building 17",
+          "admin_area_2": "San Jose",
+          "admin_area_1": "CA",
+          "postal_code": "95131",
+          "country_code": "US"
+        }
+      }
+    }
+  },
+  "custom_id": "CUST-SUB-001",
+  "plan": {
+    "billing_cycles": [
+      {
+        "frequency": {
+          "interval_unit": "MONTH",
+          "interval_count": 1
+        },
+        "tenure_type": "REGULAR",
+        "pricing_scheme": {
+          "version": 1,
+          "fixed_price": {
+            "currency_code": "USD",
+            "value": "29.99"
+          },
+          "create_time": "2024-01-10T08:00:00Z",
+          "update_time": "2024-01-10T08:00:00Z"
+        },
+        "sequence": 1,
+        "total_cycles": 12
+      }
+    ],
+    "payment_preferences": {
+      "auto_bill_outstanding": true,
+      "setup_fee": {
+        "currency_code": "USD",
+        "value": "10.00"
+      },
+      "setup_fee_failure_action": "CONTINUE",
+      "payment_failure_threshold": 3
+    },
+    "taxes": {
+      "percentage": "10",
+      "inclusive": false
+    }
+  },
+  "billing_info": {
+    "outstanding_balance": {
+      "currency_code": "USD",
+      "value": "0.00"
+    },
+    "cycle_executions": [
+      {
+        "tenure_type": "REGULAR",
+        "sequence": 1,
+        "cycles_completed": 3,
+        "cycles_remaining": 9,
+        "total_cycles": 12
+      }
+    ],
+    "last_payment": {
+      "amount": {
+        "currency_code": "USD",
+        "value": "29.99"
+      },
+      "time": "2024-03-15T10:30:00Z"
+    },
+    "next_billing_time": "2024-04-15T10:00:00Z",
+    "failed_payments_count": 1,
+    "final_payment_time": "2025-01-15T10:00:00Z",
+    "last_failed_payment": {
+      "amount": {
+        "currency_code": "USD",
+        "value": "29.99"
+      },
+      "time": "2024-02-15T10:30:00Z",
+      "reason_code": "PAYMENT_DENIED",
+      "next_payment_retry_time": "2024-02-18T10:00:00Z"
+    }
+  },
+  "plan_overridden": true,
+  "create_time": "2024-01-15T10:30:00Z",
+  "update_time": "2024-03-15T14:30:00Z",
+  "links": [
+    {
+      "href": "https://api.paypal.com/v1/billing/subscriptions/I-BW452GLLEP1G",
+      "rel": "self",
+      "method": "GET"
+    }
+  ]
+}

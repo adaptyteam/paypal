@@ -1,0 +1,145 @@
+{
+  "id": "5O190127TN364715T",
+  "status": "COMPLETED",
+  "intent": "CAPTURE",
+  "payment_source": {
+    "paypal": {
+      "name": {
+        "given_name": "John",
+        "surname": "Doe"
+      },
+      "email_address": "buyer@personal.example.com",
+      "account_id": "7D36CJQ2TUEUU",
+      "account_status": "VERIFIED",
+      "phone_number": {
+        "national_number": "4085551234"
+      },
+      "address": {
+        "address_line_1": "123 Main St",
+        "address_line_2": "Apt 1",
+        "admin_area_1": "CA",
+        "admin_area_2": "San Jose",
+        "postal_code": "95131",
+        "country_code": "US"
+      },
+      "stored_credential": {
+        "payment_initiator": "MERCHANT",
+        "usage": "SUBSEQUENT",
+        "usage_pattern": "RECURRING_PREPAID"
+      },
+      "attributes": {
+        "vault": {
+          "id": "VT-abc12345",
+          "status": "VAULTED",
+          "customer": {
+            "id": "CUST-xyz789",
+            "merchant_customer_id": "my-cust-001"
+          },
+          "links": [
+            {
+              "href": "https://api.sandbox.paypal.com/v3/vault/payment-tokens/VT-abc12345",
+              "rel": "self",
+              "method": "GET"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "purchase_units": [
+    {
+      "reference_id": "d9f80740-38f0-11e8-b467-0ed5f89f718b",
+      "amount": {
+        "currency_code": "USD",
+        "value": "100.00",
+        "breakdown": {
+          "item_total": {
+            "currency_code": "USD",
+            "value": "80.00"
+          },
+          "shipping": {
+            "currency_code": "USD",
+            "value": "10.00"
+          },
+          "handling": {
+            "currency_code": "USD",
+            "value": "5.00"
+          },
+          "tax_total": {
+            "currency_code": "USD",
+            "value": "5.00"
+          }
+        }
+      },
+      "payee": {
+        "email_address": "merchant@business.example.com",
+        "merchant_id": "X5XAHHCG636FA"
+      },
+      "items": [
+        {
+          "name": "T-Shirt",
+          "unit_amount": {
+            "currency_code": "USD",
+            "value": "40.00"
+          },
+          "tax": {
+            "currency_code": "USD",
+            "value": "2.50"
+          },
+          "quantity": "2",
+          "description": "Green XL",
+          "sku": "sku01",
+          "category": "PHYSICAL_GOODS",
+          "url": "https://example.com/products/tshirt",
+          "image_url": "https://example.com/images/tshirt.png"
+        }
+      ],
+      "payments": {
+        "captures": [
+          {
+            "status": "COMPLETED",
+            "id": "3C679366HH908993F",
+            "custom_id": "CUST-HighFashions",
+            "amount": {
+              "currency_code": "USD",
+              "value": "100.00"
+            },
+            "seller_protection": {
+              "status": "ELIGIBLE",
+              "dispute_categories": [
+                "ITEM_NOT_RECEIVED",
+                "UNAUTHORIZED_TRANSACTION"
+              ]
+            },
+            "seller_receivable_breakdown": {
+              "gross_amount": {
+                "currency_code": "USD",
+                "value": "100.00"
+              },
+              "paypal_fee": {
+                "currency_code": "USD",
+                "value": "3.00"
+              },
+              "net_amount": {
+                "currency_code": "USD",
+                "value": "97.00"
+              }
+            },
+            "create_time": "2024-03-15T10:00:00Z",
+            "update_time": "2024-03-15T10:01:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "href": "https://api.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T",
+      "rel": "self",
+      "method": "GET",
+      "encType": "application/json"
+    }
+  ],
+  "create_time": "2024-03-15T09:30:00Z",
+  "update_time": "2024-03-15T09:35:00Z"
+}

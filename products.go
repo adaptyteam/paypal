@@ -2,118 +2,43 @@ package paypal
 
 import (
 	"context"
-	"fmt"
 	"net/http"
+
+	"github.com/adaptyteam/paypal/v5/products"
 )
 
-type (
-	// Product struct
-	Product struct {
-		ID          string          `json:"id,omitempty"`
-		Name        string          `json:"name"`
-		Description string          `json:"description,omitempty"`
-		Category    ProductCategory `json:"category,omitempty"`
-		Type        ProductType     `json:"type"`
-		ImageUrl    string          `json:"image_url,omitempty"`
-		HomeUrl     string          `json:"home_url,omitempty"`
-	}
-
-	CreateProductResponse struct {
-		Product
-		SharedResponse
-	}
-
-	ListProductsResponse struct {
-		Products []Product `json:"products"`
-		SharedListResponse
-	}
-
-	ProductListParameters struct {
-		ListParams
-	}
-)
-
-func (p *Product) GetUpdatePatch() []Patch {
-	return []Patch{
-		{
-			Operation: "replace",
-			Path:      "/description",
-			Value:     p.Description,
-		},
-		{
-			Operation: "replace",
-			Path:      "/category",
-			Value:     p.Category,
-		},
-		{
-			Operation: "replace",
-			Path:      "/image_url",
-			Value:     p.ImageUrl,
-		},
-		{
-			Operation: "replace",
-			Path:      "/home_url",
-			Value:     p.HomeUrl,
-		},
-	}
-}
-
-// CreateProduct creates a product
-// Doc: https://developer.paypal.com/docs/api/catalog-products/v1/#products_create
+// CreateProduct creates a catalog product.
 // Endpoint: POST /v1/catalogs/products
-func (c *Client) CreateProduct(ctx context.Context, product Product) (*CreateProductResponse, error) {
-	req, err := c.NewRequest(ctx, http.MethodPost, fmt.Sprintf("%s%s", c.APIBase, "/v1/catalogs/products"), product)
-	response := &CreateProductResponse{}
-	if err != nil {
-		return response, err
+func (c *Client) CreateProduct(ctx context.Context, req products.ProductRequestPOST, opts ...CallOption) (*products.Product, error) {
+	out := &products.Product{}
+	if err := c.do(ctx, "CreateProduct", http.MethodPost, "/v1/catalogs/products", nil, nil, req, out, opts...); err != nil {
+		return nil, err
 	}
-	err = c.SendWithAuth(req, response)
-	return response, err
+	return out, nil
 }
 
-// UpdateProduct. updates a product information
-// Doc: https://developer.paypal.com/docs/api/catalog-products/v1/#products_patch
-// Endpoint: PATCH /v1/catalogs/products/:product_id
-func (c *Client) UpdateProduct(ctx context.Context, product Product) error {
-	req, err := c.NewRequest(ctx, http.MethodPatch, fmt.Sprintf("%s%s%s", c.APIBase, "/v1/catalogs/products/", product.ID), product.GetUpdatePatch())
-	if err != nil {
-		return err
+// GetProduct retrieves details for a catalog product by ID.
+// Endpoint: GET /v1/catalogs/products/{product_id}
+func (c *Client) GetProduct(ctx context.Context, productID string, opts ...CallOption) (*products.Product, error) {
+	out := &products.Product{}
+	if err := c.do(ctx, "GetProduct", http.MethodGet, "/v1/catalogs/products/{product_id}", []string{productID}, nil, nil, out, opts...); err != nil {
+		return nil, err
 	}
-	err = c.SendWithAuth(req, nil)
-	return err
+	return out, nil
 }
 
-// Get product details
-// Doc: https://developer.paypal.com/docs/api/catalog-products/v1/#products_get
-// Endpoint: GET /v1/catalogs/products/:product_id
-func (c *Client) GetProduct(ctx context.Context, productId string) (*Product, error) {
-	req, err := c.NewRequest(ctx, http.MethodGet, fmt.Sprintf("%s%s%s", c.APIBase, "/v1/catalogs/products/", productId), nil)
-	response := &Product{}
-	if err != nil {
-		return response, err
-	}
-	err = c.SendWithAuth(req, response)
-	return response, err
+// UpdateProduct applies JSON Patch operations to a catalog product.
+// Endpoint: PATCH /v1/catalogs/products/{product_id}
+func (c *Client) UpdateProduct(ctx context.Context, productID string, patch products.PatchRequest, opts ...CallOption) error {
+	return c.do(ctx, "UpdateProduct", http.MethodPatch, "/v1/catalogs/products/{product_id}", []string{productID}, nil, patch, nil, opts...)
 }
 
-// List all products
-// Doc: https://developer.paypal.com/docs/api/catalog-products/v1/#products_list
+// ListProducts lists catalog products.
 // Endpoint: GET /v1/catalogs/products
-func (c *Client) ListProducts(ctx context.Context, params *ProductListParameters) (*ListProductsResponse, error) {
-	req, err := c.NewRequest(ctx, http.MethodGet, fmt.Sprintf("%s%s", c.APIBase, "/v1/catalogs/products"), nil)
-	response := &ListProductsResponse{}
-	if err != nil {
-		return response, err
+func (c *Client) ListProducts(ctx context.Context, params *products.ProductsListParams, opts ...CallOption) (*products.ProductCollection, error) {
+	out := &products.ProductCollection{}
+	if err := c.do(ctx, "ListProducts", http.MethodGet, "/v1/catalogs/products", nil, params, nil, out, opts...); err != nil {
+		return nil, err
 	}
-
-	if params != nil {
-		q := req.URL.Query()
-		q.Add("page", params.Page)
-		q.Add("page_size", params.PageSize)
-		q.Add("total_required", params.TotalRequired)
-		req.URL.RawQuery = q.Encode()
-	}
-
-	err = c.SendWithAuth(req, response)
-	return response, err
+	return out, nil
 }

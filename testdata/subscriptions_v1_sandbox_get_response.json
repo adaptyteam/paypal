@@ -1,0 +1,59 @@
+{
+  "status": "APPROVAL_PENDING",
+  "id": "I-1YGBAX34FC6K",
+  "plan_id": "P-9FC01858TL7507157NMFT3LI",
+  "start_time": "2026-11-28T20:46:38Z",
+  "quantity": "1",
+  "create_time": "2026-11-28T20:46:38Z",
+  "plan_overridden": false,
+  "plan": {
+    "product_id": "PROD-7T097582UM413393L",
+    "name": "SDK v5 Smoke Plan",
+    "description": "Temporary smoke test plan",
+    "billing_cycles": [
+      {
+        "pricing_scheme": {
+          "fixed_price": {
+            "currency_code": "USD",
+            "value": "9.99"
+          }
+        },
+        "frequency": {
+          "interval_unit": "MONTH",
+          "interval_count": 1
+        },
+        "tenure_type": "REGULAR",
+        "sequence": 1,
+        "total_cycles": 0
+      }
+    ],
+    "payment_preferences": {
+      "service_type": "PREPAID",
+      "auto_bill_outstanding": true,
+      "setup_fee": {
+        "currency_code": "USD",
+        "value": "0.0"
+      },
+      "setup_fee_failure_action": "CANCEL",
+      "payment_failure_threshold": 3
+    },
+    "quantity_supported": false
+  },
+  "links": [
+    {
+      "href": "https://api.sandbox.paypal.com/v1/billing/subscriptions/I-1YGBAX34FC6K",
+      "rel": "edit",
+      "method": "PATCH"
+    },
+    {
+      "href": "https://api.sandbox.paypal.com/v1/billing/subscriptions/I-1YGBAX34FC6K?fields=plan",
+      "rel": "self",
+      "method": "GET"
+    },
+    {
+      "href": "https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=BA-9H349251RY997210U",
+      "rel": "approve",
+      "method": "GET"
+    }
+  ]
+}

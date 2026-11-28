@@ -2,97 +2,65 @@ package paypal
 
 import (
 	"context"
-	"fmt"
+	"net/http"
+
+	"github.com/adaptyteam/paypal/v5/vault"
 )
 
-// StoreCreditCard func
-// Endpoint: POST /v1/vault/credit-cards
-func (c *Client) StoreCreditCard(ctx context.Context, cc CreditCard) (*CreditCard, error) {
-	req, err := c.NewRequest(ctx, "POST", fmt.Sprintf("%s%s", c.APIBase, "/v1/vault/credit-cards"), cc)
-	if err != nil {
+// CreatePaymentToken creates a vaulted payment method token from a setup token
+// or payment source.
+// Endpoint: POST /v3/vault/payment-tokens
+func (c *Client) CreatePaymentToken(ctx context.Context, req vault.PaymentTokenRequest, opts ...CallOption) (*vault.PaymentTokenResponse, error) {
+	out := &vault.PaymentTokenResponse{}
+	if err := c.do(ctx, "CreatePaymentToken", http.MethodPost, "/v3/vault/payment-tokens", nil, nil, req, out, opts...); err != nil {
 		return nil, err
 	}
-
-	response := &CreditCard{}
-
-	if err = c.SendWithAuth(req, response); err != nil {
-		return nil, err
-	}
-
-	return response, nil
+	return out, nil
 }
 
-// DeleteCreditCard func
-// Endpoint: DELETE /v1/vault/credit-cards/credit_card_id
-func (c *Client) DeleteCreditCard(ctx context.Context, id string) error {
-	req, err := c.NewRequest(ctx, "DELETE", fmt.Sprintf("%s/v1/vault/credit-cards/%s", c.APIBase, id), nil)
-	if err != nil {
-		return err
+// GetPaymentToken retrieves a vaulted payment method token by ID.
+// Endpoint: GET /v3/vault/payment-tokens/{id}
+func (c *Client) GetPaymentToken(ctx context.Context, tokenID string, opts ...CallOption) (*vault.PaymentTokenResponse, error) {
+	out := &vault.PaymentTokenResponse{}
+	if err := c.do(ctx, "GetPaymentToken", http.MethodGet, "/v3/vault/payment-tokens/{id}", []string{tokenID}, nil, nil, out, opts...); err != nil {
+		return nil, err
 	}
-
-	if err = c.SendWithAuth(req, nil); err != nil {
-		return err
-	}
-
-	return nil
+	return out, nil
 }
 
-// GetCreditCard func
-// Endpoint: GET /v1/vault/credit-cards/credit_card_id
-func (c *Client) GetCreditCard(ctx context.Context, id string) (*CreditCard, error) {
-	req, err := c.NewRequest(ctx, "GET", fmt.Sprintf("%s/v1/vault/credit-cards/%s", c.APIBase, id), nil)
-	if err != nil {
+// ListPaymentTokens lists all vaulted payment method tokens for a customer.
+// Endpoint: GET /v3/vault/payment-tokens
+func (c *Client) ListPaymentTokens(ctx context.Context, params vault.CustomerPaymentTokensGetParams, opts ...CallOption) (*vault.CustomerVaultPaymentTokensResponse, error) {
+	out := &vault.CustomerVaultPaymentTokensResponse{}
+	if err := c.do(ctx, "ListPaymentTokens", http.MethodGet, "/v3/vault/payment-tokens", nil, params, nil, out, opts...); err != nil {
 		return nil, err
 	}
-
-	response := &CreditCard{}
-
-	if err = c.SendWithAuth(req, response); err != nil {
-		return nil, err
-	}
-
-	return response, nil
+	return out, nil
 }
 
-// GetCreditCards func
-// Endpoint: GET /v1/vault/credit-cards
-func (c *Client) GetCreditCards(ctx context.Context, ccf *CreditCardsFilter) (*CreditCards, error) {
-	page := 1
-	if ccf != nil && ccf.Page > 0 {
-		page = ccf.Page
-	}
-	pageSize := 10
-	if ccf != nil && ccf.PageSize > 0 {
-		pageSize = ccf.PageSize
-	}
-
-	req, err := c.NewRequest(ctx, "GET", fmt.Sprintf("%s/v1/vault/credit-cards?page=%d&page_size=%d", c.APIBase, page, pageSize), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CreditCards{}
-
-	if err = c.SendWithAuth(req, response); err != nil {
-		return nil, err
-	}
-
-	return response, nil
+// DeletePaymentToken deletes a vaulted payment method token by ID.
+// Endpoint: DELETE /v3/vault/payment-tokens/{id}
+func (c *Client) DeletePaymentToken(ctx context.Context, tokenID string, opts ...CallOption) error {
+	return c.do(ctx, "DeletePaymentToken", http.MethodDelete, "/v3/vault/payment-tokens/{id}", []string{tokenID}, nil, nil, nil, opts...)
 }
 
-// PatchCreditCard func
-// Endpoint: PATCH /v1/vault/credit-cards/credit_card_id
-func (c *Client) PatchCreditCard(ctx context.Context, id string, ccf []CreditCardField) (*CreditCard, error) {
-	req, err := c.NewRequest(ctx, "PATCH", fmt.Sprintf("%s/v1/vault/credit-cards/%s", c.APIBase, id), ccf)
-	if err != nil {
+// CreateSetupToken creates a setup token to collect buyer approval before
+// saving a payment method to the vault.
+// Endpoint: POST /v3/vault/setup-tokens
+func (c *Client) CreateSetupToken(ctx context.Context, req vault.SetupTokenRequest, opts ...CallOption) (*vault.SetupTokenResponse, error) {
+	out := &vault.SetupTokenResponse{}
+	if err := c.do(ctx, "CreateSetupToken", http.MethodPost, "/v3/vault/setup-tokens", nil, nil, req, out, opts...); err != nil {
 		return nil, err
 	}
+	return out, nil
+}
 
-	response := &CreditCard{}
-
-	if err = c.SendWithAuth(req, response); err != nil {
+// GetSetupToken retrieves details for a setup token by ID.
+// Endpoint: GET /v3/vault/setup-tokens/{id}
+func (c *Client) GetSetupToken(ctx context.Context, tokenID string, opts ...CallOption) (*vault.SetupTokenResponse, error) {
+	out := &vault.SetupTokenResponse{}
+	if err := c.do(ctx, "GetSetupToken", http.MethodGet, "/v3/vault/setup-tokens/{id}", []string{tokenID}, nil, nil, out, opts...); err != nil {
 		return nil, err
 	}
-
-	return response, nil
+	return out, nil
 }
