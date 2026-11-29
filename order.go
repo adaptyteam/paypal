@@ -124,11 +124,12 @@ func (c *Client) CaptureOrderWithPaypalRequestId(ctx context.Context,
 ) (*CaptureOrderResponse, error) {
 	capture := &CaptureOrderResponse{}
 
-	c.SetReturnRepresentation()
 	req, err := c.NewRequest(ctx, "POST", fmt.Sprintf("%s%s", c.APIBase, "/v2/checkout/orders/"+orderID+"/capture"), captureOrderRequest)
 	if err != nil {
 		return capture, err
 	}
+
+	req.Header.Set("Prefer", "return=representation")
 
 	if requestID != "" {
 		req.Header.Set("PayPal-Request-Id", requestID)

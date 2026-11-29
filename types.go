@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -72,6 +73,15 @@ const (
 	OrderStatusApproved  string = "APPROVED"
 	OrderStatusVoided    string = "VOIDED"
 	OrderStatusCompleted string = "COMPLETED"
+)
+
+// Possible values for `status` in PaymentSourceVaultResponse
+//
+// https://developer.paypal.com/docs/api/orders/v2/#definition-vault_response
+const (
+	VaultStatusVaulted  string = "VAULTED"
+	VaultStatusCreated  string = "CREATED"
+	VaultStatusApproved string = "APPROVED"
 )
 
 // Possible values for `category` in Item
@@ -489,6 +499,7 @@ type (
 		ID            string                 `json:"id,omitempty"`
 		Status        string                 `json:"status,omitempty"`
 		Intent        string                 `json:"intent,omitempty"`
+		PaymentSource *PaymentSourceResponse `json:"payment_source,omitempty"`
 		PurchaseUnits []PurchaseUnit         `json:"purchase_units,omitempty"`
 		Payer         *PayerWithNameAndPhone `json:"payer,omitempty"`
 	}
@@ -645,7 +656,7 @@ type (
 		Log                  io.Writer // If user set log file name all requests will be logged there
 		Token                *TokenResponse
 		tokenExpiresAt       time.Time
-		returnRepresentation bool
+		returnRepresentation atomic.Bool
 	}
 
 	// CreditCard struct
@@ -905,6 +916,7 @@ type (
 		ID            string                 `json:"id,omitempty"`
 		Status        string                 `json:"status,omitempty"`
 		Intent        string                 `json:"intent,omitempty"`
+		PaymentSource *PaymentSourceResponse `json:"payment_source,omitempty"`
 		Payer         *PayerWithNameAndPhone `json:"payer,omitempty"`
 		PurchaseUnits []PurchaseUnit         `json:"purchase_units,omitempty"`
 		Links         []Link                 `json:"links,omitempty"`
@@ -983,6 +995,7 @@ type (
 	CaptureOrderResponse struct {
 		ID            string                 `json:"id,omitempty"`
 		Status        string                 `json:"status,omitempty"`
+		PaymentSource *PaymentSourceResponse `json:"payment_source,omitempty"`
 		Payer         *PayerWithNameAndPhone `json:"payer,omitempty"`
 		Address       *Address               `json:"address,omitempty"`
 		PurchaseUnits []CapturedPurchaseUnit `json:"purchase_units,omitempty"`
@@ -1110,6 +1123,71 @@ type (
 	PaymentSourceToken struct {
 		ID   string `json:"id"`
 		Type string `json:"type"`
+	}
+
+	// PaymentSourceResponse represents the payment_source block returned in
+	// Orders v2 responses (CaptureOrder, GetOrder, CreateOrder, AuthorizeOrder).
+	//
+	// https://developer.paypal.com/docs/api/orders/v2/#definition-payment_source_response
+	PaymentSourceResponse struct {
+		Paypal *PaymentSourcePaypalResponse `json:"paypal,omitempty"`
+	}
+
+	// PaymentSourcePaypalResponse represents payment_source.paypal in Orders v2 responses.
+	//
+	// https://developer.paypal.com/docs/api/orders/v2/#definition-paypal_wallet_response
+	PaymentSourcePaypalResponse struct {
+		EmailAddress     string                                 `json:"email_address,omitempty"`
+		AccountID        string                                 `json:"account_id,omitempty"`
+		AccountStatus    string                                 `json:"account_status,omitempty"`
+		Name             *CreateOrderPayerName                  `json:"name,omitempty"`
+		PhoneType        string                                 `json:"phone_type,omitempty"`
+		PhoneNumber      *PhoneWithTypeNumber                   `json:"phone_number,omitempty"`
+		BirthDate        string                                 `json:"birth_date,omitempty"`
+		BusinessName     string                                 `json:"business_name,omitempty"`
+		TaxInfo          *TaxInfo                               `json:"tax_info,omitempty"`
+		Address          *ShippingDetailAddressPortable         `json:"address,omitempty"`
+		Attributes       *PaymentSourcePaypalAttributesResponse `json:"attributes,omitempty"`
+		StoredCredential *PaymentSourcePaypalStoredCredential   `json:"stored_credential,omitempty"`
+		ExperienceStatus string                                 `json:"experience_status,omitempty"`
+	}
+
+	// PaymentSourcePaypalStoredCredential represents stored_credential in PayPal wallet responses.
+	//
+	// https://developer.paypal.com/docs/api/orders/v2/#definition-paypal_wallet_stored_credential
+	PaymentSourcePaypalStoredCredential struct {
+		PaymentInitiator string `json:"payment_initiator,omitempty"`
+		ChargePattern    string `json:"charge_pattern,omitempty"`
+		UsagePattern     string `json:"usage_pattern,omitempty"`
+		Usage            string `json:"usage,omitempty"`
+	}
+
+	// PaymentSourcePaypalAttributesResponse represents payment_source.paypal.attributes in Orders v2 responses.
+	//
+	// https://developer.paypal.com/docs/api/orders/v2/#definition-paypal_wallet_attributes_response
+	PaymentSourcePaypalAttributesResponse struct {
+		Vault *PaymentSourceVaultResponse `json:"vault,omitempty"`
+	}
+
+	// PaymentSourceVaultResponse represents payment_source.paypal.attributes.vault in Orders v2 responses.
+	//
+	// https://developer.paypal.com/docs/api/orders/v2/#definition-paypal_wallet_vault_response
+	PaymentSourceVaultResponse struct {
+		ID       string                      `json:"id,omitempty"`
+		Status   string                      `json:"status,omitempty"` // "VAULTED", "APPROVED", or legacy "CREATED"
+		Customer *PaymentSourceVaultCustomer `json:"customer,omitempty"`
+		Links    []Link                      `json:"links,omitempty"`
+	}
+
+	// PaymentSourceVaultCustomer represents payment_source.paypal.attributes.vault.customer in Orders v2 responses.
+	//
+	// https://developer.paypal.com/docs/api/orders/v2/#definition-paypal_wallet_customer
+	PaymentSourceVaultCustomer struct {
+		ID                 string                `json:"id,omitempty"`
+		MerchantCustomerID string                `json:"merchant_customer_id,omitempty"`
+		EmailAddress       string                `json:"email_address,omitempty"`
+		Phone              *PhoneWithType        `json:"phone,omitempty"`
+		Name               *CreateOrderPayerName `json:"name,omitempty"`
 	}
 
 	// Payout struct

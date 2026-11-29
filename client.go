@@ -73,7 +73,7 @@ func (c *Client) SetLog(log io.Writer) {
 // SetReturnRepresentation enables verbose response
 // Verbose response: https://developer.paypal.com/docs/api/orders/v2/#orders-authorize-header-parameters
 func (c *Client) SetReturnRepresentation() {
-	c.returnRepresentation = true
+	c.returnRepresentation.Store(true)
 }
 
 // Send makes a request to the API, the response body will be
@@ -94,7 +94,7 @@ func (c *Client) Send(req *http.Request, v interface{}) error {
 	if req.Header.Get("Content-type") == "" {
 		req.Header.Set("Content-type", "application/json")
 	}
-	if c.returnRepresentation {
+	if c.returnRepresentation.Load() {
 		req.Header.Set("Prefer", "return=representation")
 	}
 	if c.Log != nil {
